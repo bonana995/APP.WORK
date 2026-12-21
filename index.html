@@ -8,11 +8,11 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Heebo', sans-serif; background-color: #fdf6f8; color: #1e293b; -webkit-tap-highlight-color: transparent; }
-    .pink-grad { background: linear-gradient(135deg, #be185d 0%, #db2777 55%, #f43f5e 100%); }
+    body { font-family: 'Heebo', sans-serif; background-color: #f1f5f9; color: #1e293b; -webkit-tap-highlight-color: transparent; }
+    .pink-grad { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #0284c7 100%); }
     .glass-card { background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px); }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: #f472b6; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
   </style>
 </head>
 <body class="min-h-screen pb-20">
@@ -25,7 +25,7 @@
           <div class="bg-white/20 p-2 rounded-xl text-xl">🏗️</div>
           <div>
             <h1 class="text-lg sm:text-xl font-extrabold leading-tight">בקרת גמרים וליקויים — 121 & 124</h1>
-            <div class="flex items-center gap-2 text-xs text-pink-100">
+            <div class="flex items-center gap-2 text-xs text-sky-100">
               <span>56 דירות במעקב</span>
               <span>•</span>
               <button id="syncBtn" onclick="manualSync()" class="inline-flex items-center gap-1.5 bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded-full transition cursor-pointer">
@@ -39,13 +39,13 @@
         <!-- Role Toggle & Quick Actions -->
         <div class="flex items-center gap-2">
           <div class="bg-black/20 p-1 rounded-xl flex text-xs font-bold">
-            <button id="roleAssistant" onclick="setRole('assistant')" class="px-2.5 py-1.5 rounded-lg bg-white text-pink-700 shadow transition">עוזר מנה"ע</button>
+            <button id="roleAssistant" onclick="setRole('assistant')" class="px-2.5 py-1.5 rounded-lg bg-white text-blue-800 shadow transition">עוזר מנה"ע</button>
             <button id="roleManager" onclick="setRole('manager')" class="px-2.5 py-1.5 rounded-lg text-white/90 hover:text-white transition">מנהל עבודה</button>
           </div>
           <button onclick="openImportModal()" class="bg-white/20 hover:bg-white/30 text-white text-xs font-bold px-3 py-2 rounded-xl transition hidden sm:inline-flex items-center gap-1">
             <span>📥</span> ייבוא שינויים
           </button>
-          <button onclick="exportExcel()" class="bg-white text-pink-700 hover:bg-pink-50 text-xs font-extrabold px-3 py-2 rounded-xl shadow transition inline-flex items-center gap-1">
+          <button onclick="exportExcel()" class="bg-white text-blue-800 hover:bg-blue-50 text-xs font-extrabold px-3 py-2 rounded-xl shadow transition inline-flex items-center gap-1">
             <span>📊</span> אקסל
           </button>
         </div>
@@ -53,7 +53,7 @@
 
       <!-- Navigation Tabs -->
       <div class="flex gap-1.5 mt-3 overflow-x-auto pb-1 text-xs sm:text-sm font-bold">
-        <button onclick="setTab('map')" id="tab-map" class="tab-btn px-3.5 py-1.5 rounded-xl bg-white text-pink-700 shadow">🏢 מפת דירות</button>
+        <button onclick="setTab('map')" id="tab-map" class="tab-btn px-3.5 py-1.5 rounded-xl bg-white text-blue-800 shadow">🏢 מפת דירות</button>
         <button onclick="setTab('defects')" id="tab-defects" class="tab-btn px-3.5 py-1.5 rounded-xl bg-white/15 text-white hover:bg-white/25">⚠️ מרכז ליקויים (<span id="openDefectsBadge">0</span>)</button>
         <button onclick="setTab('changes')" id="tab-changes" class="tab-btn px-3.5 py-1.5 rounded-xl bg-white/15 text-white hover:bg-white/25">📐 שינויי דיירים ו-V-Plans</button>
         <button onclick="setTab('reports')" id="tab-reports" class="tab-btn px-3.5 py-1.5 rounded-xl bg-white/15 text-white hover:bg-white/25">📤 דו"חות וקבלנים</button>
@@ -68,18 +68,18 @@
     <div id="kpiStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-4"></div>
 
     <!-- Filters Bar -->
-    <div class="glass-card border border-pink-200/80 rounded-2xl p-3 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+    <div class="glass-card border border-slate-200 rounded-2xl p-3 mb-4 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
       <div class="flex flex-wrap items-center gap-1.5 text-xs font-bold">
-        <button onclick="setBuildingFilter('all')" id="bFilter-all" class="b-filter px-3 py-1.5 rounded-xl bg-pink-600 text-white">הכל (56)</button>
-        <button onclick="setBuildingFilter(121)" id="bFilter-121" class="b-filter px-3 py-1.5 rounded-xl bg-pink-100 text-pink-800 hover:bg-pink-200">בניין 121 (28)</button>
-        <button onclick="setBuildingFilter(124)" id="bFilter-124" class="b-filter px-3 py-1.5 rounded-xl bg-pink-100 text-pink-800 hover:bg-pink-200">בניין 124 (28)</button>
-        <span class="text-pink-300 mx-1">|</span>
+        <button onclick="setBuildingFilter('all')" id="bFilter-all" class="b-filter px-3 py-1.5 rounded-xl bg-blue-700 text-white">הכל (56)</button>
+        <button onclick="setBuildingFilter(121)" id="bFilter-121" class="b-filter px-3 py-1.5 rounded-xl bg-slate-200/80 text-slate-700 hover:bg-slate-300">בניין 121 (28)</button>
+        <button onclick="setBuildingFilter(124)" id="bFilter-124" class="b-filter px-3 py-1.5 rounded-xl bg-slate-200/80 text-slate-700 hover:bg-slate-300">בניין 124 (28)</button>
+        <span class="text-slate-300 mx-1">|</span>
         <button onclick="toggleSpecialFilter('defects')" id="sFilter-defects" class="px-2.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">🔴 עם ליקויים</button>
         <button onclick="toggleSpecialFilter('changes')" id="sFilter-changes" class="px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 border border-purple-200 hover:bg-purple-100">📐 שינויי דיירים</button>
         <button onclick="toggleSpecialFilter('untiled')" id="sFilter-untiled" class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100">🧱 טרם רוצף</button>
       </div>
       <div class="flex items-center gap-2 w-full sm:w-auto">
-        <input type="text" id="searchInput" oninput="render()" placeholder="חיפוש דירה, דייר, ספק, קבלן..." class="w-full sm:w-64 text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-pink-400 bg-white" />
+        <input type="text" id="searchInput" oninput="render()" placeholder="חיפוש דירה, דייר, ספק, קבלן..." class="w-full sm:w-64 text-xs sm:text-sm px-3 py-1.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
       </div>
     </div>
 
@@ -89,7 +89,7 @@
 
   <!-- Apartment Modal -->
   <div id="aptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-40 hidden flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-pink-200">
+    <div class="bg-white w-full max-w-3xl max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200">
       <div id="aptModalHeader" class="pink-grad text-white p-4 flex items-center justify-between"></div>
       <div id="aptModalBody" class="p-4 overflow-y-auto space-y-5 flex-1"></div>
     </div>
@@ -102,21 +102,21 @@
 
   <!-- Import Changes Modal -->
   <div id="importModal" class="fixed inset-0 bg-slate-900/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-pink-200 overflow-hidden">
+    <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 overflow-hidden">
       <div class="pink-grad text-white p-4 flex justify-between items-center">
         <h3 class="font-extrabold text-base">📥 ייבוא דו"ח שינויי דיירים (Excel / CSV)</h3>
         <button onclick="closeImportModal()" class="text-white/80 hover:text-white text-xl font-bold px-2">✕</button>
       </div>
       <div class="p-4 space-y-3 text-sm">
         <p class="text-slate-600">העלה קובץ Excel או CSV מ-V-Plans (המערכת מסננת אוטומטית רק את בניינים 121 ו-124 ומעדכנת את הדירות):</p>
-        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" onchange="handleImportFile(event)" class="block w-full text-xs text-slate-600 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-pink-100 file:text-pink-700 hover:file:bg-pink-200" />
-        <div class="border-t border-pink-100 pt-3">
+        <input type="file" id="importFileInput" accept=".xlsx,.xls,.csv" onchange="handleImportFile(event)" class="block w-full text-xs text-slate-600 file:ml-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-200/80 file:text-blue-800 hover:file:bg-blue-200" />
+        <div class="border-t border-slate-200 pt-3">
           <label class="block text-xs font-bold text-slate-700 mb-1">או הדבק שורות (פורמט: בניין, דירה, פירוט שינויים):</label>
-          <textarea id="importPasteArea" rows="4" placeholder="121, 20, הזזת נקודת מים במטבח + הכנה לאי&#10;124, 21, שדרוג ריצוף חרש + שינוי נקודות חשמל" class="w-full border border-pink-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-pink-400"></textarea>
+          <textarea id="importPasteArea" rows="4" placeholder="121, 20, הזזת נקודת מים במטבח + הכנה לאי&#10;124, 21, שדרוג ריצוף חרש + שינוי נקודות חשמל" class="w-full border border-slate-200 rounded-xl p-2 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button onclick="closeImportModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">ביטול</button>
-          <button onclick="processPastedChanges()" class="px-4 py-2 rounded-xl text-xs font-bold bg-pink-600 text-white hover:bg-pink-700">עדכן דירות</button>
+          <button onclick="processPastedChanges()" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-700 text-white hover:bg-blue-800">עדכן דירות</button>
         </div>
       </div>
     </div>
@@ -313,10 +313,10 @@ function manualSync() {
 function setRole(role) {
   state.role = role;
   document.getElementById('roleAssistant').className = role === 'assistant'
-    ? 'px-2.5 py-1.5 rounded-lg bg-white text-pink-700 shadow transition'
+    ? 'px-2.5 py-1.5 rounded-lg bg-white text-blue-800 shadow transition'
     : 'px-2.5 py-1.5 rounded-lg text-white/90 hover:text-white transition';
   document.getElementById('roleManager').className = role === 'manager'
-    ? 'px-2.5 py-1.5 rounded-lg bg-white text-pink-700 shadow transition'
+    ? 'px-2.5 py-1.5 rounded-lg bg-white text-blue-800 shadow transition'
     : 'px-2.5 py-1.5 rounded-lg text-white/90 hover:text-white transition';
   if (activeAptKey) renderAptModal(activeAptKey);
   render();
@@ -327,7 +327,7 @@ function setTab(tab) {
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.className = 'tab-btn px-3.5 py-1.5 rounded-xl bg-white/15 text-white hover:bg-white/25';
   });
-  document.getElementById('tab-' + tab).className = 'tab-btn px-3.5 py-1.5 rounded-xl bg-white text-pink-700 shadow';
+  document.getElementById('tab-' + tab).className = 'tab-btn px-3.5 py-1.5 rounded-xl bg-white text-blue-800 shadow';
   render();
 }
 
@@ -336,8 +336,8 @@ function setBuildingFilter(b) {
   ['all', 121, 124].forEach(id => {
     const el = document.getElementById('bFilter-' + id);
     el.className = id === b
-      ? 'b-filter px-3 py-1.5 rounded-xl bg-pink-600 text-white'
-      : 'b-filter px-3 py-1.5 rounded-xl bg-pink-100 text-pink-800 hover:bg-pink-200';
+      ? 'b-filter px-3 py-1.5 rounded-xl bg-blue-700 text-white'
+      : 'b-filter px-3 py-1.5 rounded-xl bg-slate-200/80 text-slate-700 hover:bg-slate-300';
   });
   render();
 }
@@ -346,9 +346,9 @@ function toggleSpecialFilter(key) {
   state.specialFilters[key] = !state.specialFilters[key];
   const el = document.getElementById('sFilter-' + key);
   if (state.specialFilters[key]) {
-    el.classList.add('ring-2', 'ring-pink-500', 'font-extrabold');
+    el.classList.add('ring-2', 'ring-blue-600', 'font-extrabold');
   } else {
-    el.classList.remove('ring-2', 'ring-pink-500', 'font-extrabold');
+    el.classList.remove('ring-2', 'ring-blue-600', 'font-extrabold');
   }
   render();
 }
@@ -392,11 +392,11 @@ function renderKPIs() {
   document.getElementById('openDefectsBadge').textContent = openDefects + fixedDefects;
 
   document.getElementById('kpiStrip').innerHTML = `
-    <div class="glass-card border border-pink-200 rounded-2xl p-3 shadow-xs">
+    <div class="glass-card border border-slate-200 rounded-2xl p-3 shadow-xs">
       <div class="text-xs text-slate-500 font-semibold">התקדמות ממוצעת</div>
-      <div class="text-2xl font-black text-pink-700 mt-0.5">${avgProg}%</div>
-      <div class="w-full bg-pink-100 h-1.5 rounded-full mt-1.5 overflow-hidden">
-        <div class="bg-pink-600 h-full rounded-full" style="width:${avgProg}%"></div>
+      <div class="text-2xl font-black text-blue-800 mt-0.5">${avgProg}%</div>
+      <div class="w-full bg-slate-200/80 h-1.5 rounded-full mt-1.5 overflow-hidden">
+        <div class="bg-blue-700 h-full rounded-full" style="width:${avgProg}%"></div>
       </div>
     </div>
     <div class="glass-card border border-rose-200 rounded-2xl p-3 shadow-xs">
@@ -404,7 +404,7 @@ function renderKPIs() {
       <div class="text-2xl font-black text-rose-600 mt-0.5">${openDefects} <span class="text-xs font-bold text-amber-600">(+${fixedDefects} לאישור)</span></div>
       <div class="text-[11px] text-slate-400 mt-1">לחץ על תגית ליקוי לקפיצה</div>
     </div>
-    <div class="glass-card border border-pink-200 rounded-2xl p-3 shadow-xs">
+    <div class="glass-card border border-slate-200 rounded-2xl p-3 shadow-xs">
       <div class="text-xs text-slate-500 font-semibold">דירות מרוצפות</div>
       <div class="text-2xl font-black text-slate-800 mt-0.5">${tiledCount} <span class="text-sm font-semibold text-slate-400">/ ${relevantApts.length}</span></div>
       <div class="text-[11px] text-slate-400 mt-1">טובול וחרש</div>
@@ -433,13 +433,13 @@ function renderMapView() {
     const sortedFloors = Object.keys(floorMap).sort((x, y) => Number(y) - Number(x));
 
     html += `
-      <section class="glass-card border border-pink-200 rounded-3xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3 pb-2 border-b border-pink-100">
+      <section class="glass-card border border-slate-200 rounded-3xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200">
           <div class="flex items-center gap-2">
             <span class="pink-grad text-white font-black px-3 py-1 rounded-xl text-sm">בניין ${bNum}</span>
             <span class="text-xs text-slate-500 font-bold">${bApts.length} דירות מוצגות</span>
           </div>
-          <span class="text-xs text-pink-700 font-bold">לחץ על דירה לעדכון</span>
+          <span class="text-xs text-blue-800 font-bold">לחץ על דירה לעדכון</span>
         </div>
         <div class="space-y-3">
     `;
@@ -452,8 +452,8 @@ function renderMapView() {
       const flLabel = fl === '-1' ? 'קומה 1-' : fl === '0' ? 'קרקע (0)' : `קומה ${fl}`;
       const rowApts = floorMap[fl].sort((a, b) => a.apt - b.apt);
       html += `
-        <div class="bg-pink-50/50 border border-pink-100 rounded-2xl p-2.5">
-          <div class="text-xs font-extrabold text-pink-900 mb-2 flex items-center justify-between">
+        <div class="bg-slate-100/70 border border-slate-200 rounded-2xl p-2.5">
+          <div class="text-xs font-extrabold text-slate-800 mb-2 flex items-center justify-between">
             <span>${flLabel}</span>
             <span class="text-[11px] font-normal text-slate-400">${rowApts.length} דירות</span>
           </div>
@@ -464,14 +464,14 @@ function renderMapView() {
         const prog = calcAptProgress(apt);
         const openDefs = state.defects.filter(d => d.building === apt.building && d.apt === apt.apt && d.status !== 'approved');
         const hasOpen = openDefs.some(d => d.status === 'open');
-        const cardBorder = hasOpen ? 'border-rose-400 ring-1 ring-rose-200' : prog === 100 ? 'border-sky-400' : 'border-pink-200';
+        const cardBorder = hasOpen ? 'border-rose-400 ring-1 ring-rose-200' : prog === 100 ? 'border-sky-400' : 'border-slate-200';
 
         html += `
-          <div onclick="openAptModal('${apt.key}', false)" class="bg-white hover:bg-pink-50/40 border ${cardBorder} rounded-2xl p-2.5 cursor-pointer transition shadow-2xs flex flex-col justify-between">
+          <div onclick="openAptModal('${apt.key}', false)" class="bg-white hover:hover:bg-blue-50/40 border ${cardBorder} rounded-2xl p-2.5 cursor-pointer transition shadow-2xs flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between gap-1">
                 <span class="text-sm font-black text-slate-800">דירה ${apt.apt}</span>
-                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${apt.unit_type === 'משתכן' ? 'bg-sky-100 text-sky-800' : 'bg-pink-100 text-pink-800'}">${apt.unit_type}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md ${apt.unit_type === 'משתכן' ? 'bg-sky-100 text-sky-800' : 'bg-slate-200/80 text-slate-700'}">${apt.unit_type}</span>
               </div>
               <div class="text-[11px] text-slate-500 mt-0.5 flex items-center justify-between">
                 <span>${apt.apt_model}</span>
@@ -499,7 +499,7 @@ function renderMapView() {
                   <span>${prog}%</span>
                 </div>
                 <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
-                  <div class="bg-pink-600 h-full rounded-full transition-all" style="width:${prog}%"></div>
+                  <div class="bg-blue-700 h-full rounded-full transition-all" style="width:${prog}%"></div>
                 </div>
               </div>
             </div>
@@ -523,7 +523,7 @@ function renderDefectsView() {
   const list = relevant.filter(d => !q || `${d.building} ${d.apt} ${d.contractor} ${d.room} ${d.description}`.toLowerCase().includes(q));
 
   if (list.length === 0) {
-    return `<div class="glass-card border border-pink-200 rounded-3xl p-8 text-center text-slate-500 font-bold">אין ליקויים להצגה בסינון הנוכחי 🎉</div>`;
+    return `<div class="glass-card border border-slate-200 rounded-3xl p-8 text-center text-slate-500 font-bold">אין ליקויים להצגה בסינון הנוכחי 🎉</div>`;
   }
 
   return `
@@ -536,11 +536,11 @@ function renderDefectsView() {
           : '<span class="bg-sky-100 text-sky-800 text-xs font-extrabold px-2.5 py-1 rounded-full">🔵 אושר ונסגר</span>';
 
         return `
-          <div class="glass-card border border-pink-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row justify-between gap-3">
+          <div class="glass-card border border-slate-200 rounded-2xl p-4 shadow-xs flex flex-col sm:flex-row justify-between gap-3">
             <div class="space-y-1.5 flex-1">
               <div class="flex flex-wrap items-center gap-2">
                 <button onclick="openAptModal('${d.building}-${d.apt}', true)" class="pink-grad text-white text-xs font-black px-2.5 py-1 rounded-lg">בניין ${d.building} • דירה ${d.apt}</button>
-                <span class="bg-pink-100 text-pink-900 text-xs font-bold px-2.5 py-1 rounded-lg">${d.contractor}</span>
+                <span class="bg-slate-200/80 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-lg">${d.contractor}</span>
                 <span class="text-xs text-slate-500 font-semibold">📍 ${d.room}</span>
                 ${statusBadge}
               </div>
@@ -548,7 +548,7 @@ function renderDefectsView() {
               <div class="text-[11px] text-slate-400">נפתח ע"י ${d.createdBy} • ${d.createdAt} ${d.approvedBy ? '• אושר ע"י ' + d.approvedBy : ''}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              ${d.photoBefore ? `<img onclick="openLightbox('${d.photoBefore}')" src="${d.photoBefore}" class="w-14 h-14 object-cover rounded-xl border border-pink-200 cursor-zoom-in" title="לפני" />` : ''}
+              ${d.photoBefore ? `<img onclick="openLightbox('${d.photoBefore}')" src="${d.photoBefore}" class="w-14 h-14 object-cover rounded-xl border border-slate-200 cursor-zoom-in" title="לפני" />` : ''}
               ${d.photoAfter ? `<img onclick="openLightbox('${d.photoAfter}')" src="${d.photoAfter}" class="w-14 h-14 object-cover rounded-xl border border-sky-300 cursor-zoom-in" title="אחרי" />` : ''}
               ${d.status === 'open' ? `<button onclick="markDefectFixed('${d.id}')" class="bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold px-3 py-2 rounded-xl">סמן תוקן</button>` : ''}
               ${d.status === 'fixed' && state.role === 'manager' ? `<button onclick="approveDefect('${d.id}')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-3 py-2 rounded-xl">אשר סגירה ✓</button>` : ''}
@@ -563,13 +563,13 @@ function renderDefectsView() {
 function renderChangesView() {
   const filtered = getFilteredApartments().filter(a => a.has_changes || a.has_mishtaken_form || a.docs.length > 0);
   return `
-    <div class="glass-card border border-pink-200 rounded-3xl p-4 shadow-sm">
+    <div class="glass-card border border-slate-200 rounded-3xl p-4 shadow-sm">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div>
           <h2 class="text-base font-black text-slate-800">📐 ריכוז שינויי דיירים, תוכניות לביצוע ובחירות משתכן</h2>
           <p class="text-xs text-slate-500">כולל מסמכי V-Plans והזמנות ספקים שנטענו עבור בניינים 121 ו-124</p>
         </div>
-        <button onclick="openImportModal()" class="bg-pink-600 hover:bg-pink-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">📥 ייבוא אקסל שינויי דיירים</button>
+        <button onclick="openImportModal()" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-bold px-3.5 py-2 rounded-xl">📥 ייבוא אקסל שינויי דיירים</button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         ${filtered.map(a => `
@@ -598,8 +598,8 @@ function renderReportsView() {
     });
 
   return `
-    <div class="glass-card border border-pink-200 rounded-3xl p-4 shadow-sm space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-pink-100 pb-3">
+    <div class="glass-card border border-slate-200 rounded-3xl p-4 shadow-sm space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
         <div>
           <h2 class="text-base font-black text-slate-800">📤 ייצוא דו"חות ושליחה לקבלני משנה</h2>
           <p class="text-xs text-slate-500">הפקת אקסל מלא או העתקת רשימת ליקויים מסודרת לוואטסאפ בלחיצה</p>
@@ -609,7 +609,7 @@ function renderReportsView() {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         ${Object.entries(byContractor).map(([contractor, defs]) => `
-          <div class="border border-pink-200 rounded-2xl p-3 bg-white flex flex-col justify-between">
+          <div class="border border-slate-200 rounded-2xl p-3 bg-white flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-1">
                 <span class="font-extrabold text-sm text-slate-800">${contractor}</span>
@@ -620,7 +620,7 @@ function renderReportsView() {
                 ${defs.length === 0 ? '<li class="text-slate-400">אין ליקויים פתוחים</li>' : ''}
               </ul>
             </div>
-            <button onclick="copyWhatsApp('${contractor}')" ${defs.length === 0 ? 'disabled' : ''} class="mt-3 w-full py-2 rounded-xl text-xs font-bold ${defs.length > 0 ? 'bg-pink-600 hover:bg-pink-700 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
+            <button onclick="copyWhatsApp('${contractor}')" ${defs.length === 0 ? 'disabled' : ''} class="mt-3 w-full py-2 rounded-xl text-xs font-bold ${defs.length > 0 ? 'bg-blue-700 hover:bg-blue-800 text-white' : 'bg-slate-100 text-slate-400 cursor-not-allowed'}">
               📋 העתק הודעה לוואטסאפ
             </button>
           </div>
@@ -669,7 +669,7 @@ function renderAptModal(key) {
         <h2 class="text-lg font-black">בניין ${apt.building} • דירה ${apt.apt}</h2>
         <span class="bg-white/20 text-xs font-bold px-2 py-0.5 rounded-lg">קומה ${apt.floor} • ${apt.unit_type}</span>
       </div>
-      <div class="text-xs text-pink-100 mt-0.5">טיפוס ${apt.apt_model} • ספק ריצוף: ${apt.supplier} (${apt.order_status}) • התקדמות: ${prog}%</div>
+      <div class="text-xs text-sky-100 mt-0.5">טיפוס ${apt.apt_model} • ספק ריצוף: ${apt.supplier} (${apt.order_status}) • התקדמות: ${prog}%</div>
     </div>
     <button onclick="closeAptModal()" class="bg-white/20 hover:bg-white/30 text-white font-bold w-8 h-8 rounded-xl">✕</button>
   `;
@@ -680,7 +680,7 @@ function renderAptModal(key) {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs font-black text-purple-950">📐 שינויי דיירים, תוכניות לביצוע ו-V-Plans</span>
         <label class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-900 cursor-pointer">
-          <input type="checkbox" ${apt.has_changes ? 'checked' : ''} onchange="toggleAptChanges('${apt.key}', this.checked)" class="rounded text-pink-600" />
+          <input type="checkbox" ${apt.has_changes ? 'checked' : ''} onchange="toggleAptChanges('${apt.key}', this.checked)" class="rounded text-blue-600" />
           סמן כדירת שינויים
         </label>
       </div>
@@ -710,12 +710,12 @@ function renderAptModal(key) {
         ${STAGES.map(st => {
           const info = apt.stages[st.id] || { done: false };
           return `
-            <div onclick="toggleStage('${apt.key}', '${st.id}')" class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${info.done ? 'bg-pink-50 border-pink-300' : 'bg-white border-slate-200 hover:bg-slate-50'}">
+            <div onclick="toggleStage('${apt.key}', '${st.id}')" class="flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition ${info.done ? 'bg-blue-50/70 border-blue-300' : 'bg-white border-slate-200 hover:bg-slate-50'}">
               <div class="flex items-center gap-2">
-                <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-black ${info.done ? 'bg-pink-600 text-white' : 'border border-slate-300 text-transparent'}">✓</span>
+                <span class="w-5 h-5 rounded-md flex items-center justify-center text-xs font-black ${info.done ? 'bg-blue-700 text-white' : 'border border-slate-300 text-transparent'}">✓</span>
                 <div>
-                  <div class="text-xs font-bold ${info.done ? 'text-pink-950' : 'text-slate-700'}">${st.label}</div>
-                  ${info.done ? `<div class="text-[10px] text-pink-600">${info.by} • ${info.at}</div>` : ''}
+                  <div class="text-xs font-bold ${info.done ? 'text-slate-900' : 'text-slate-700'}">${st.label}</div>
+                  ${info.done ? `<div class="text-[10px] text-blue-600">${info.by} • ${info.at}</div>` : ''}
                 </div>
               </div>
             </div>
@@ -725,7 +725,7 @@ function renderAptModal(key) {
     </div>
 
     <!-- Defects Section -->
-    <div id="modalDefectsSection" class="border-t border-pink-100 pt-4 space-y-3">
+    <div id="modalDefectsSection" class="border-t border-slate-200 pt-4 space-y-3">
       <h3 class="text-sm font-black text-rose-700">⚠️ ליקויים בדירה (${aptDefects.length})</h3>
 
       <!-- New Defect Form -->
@@ -754,7 +754,7 @@ function renderAptModal(key) {
           <div class="border border-slate-200 rounded-2xl p-3 bg-white flex flex-col sm:flex-row justify-between gap-2.5">
             <div class="space-y-1">
               <div class="flex items-center gap-2">
-                <span class="text-xs font-extrabold bg-pink-100 text-pink-900 px-2 py-0.5 rounded-md">${d.contractor}</span>
+                <span class="text-xs font-extrabold bg-slate-200/80 text-slate-800 px-2 py-0.5 rounded-md">${d.contractor}</span>
                 <span class="text-xs text-slate-500">${d.room}</span>
                 <span class="text-[11px] font-bold ${d.status === 'open' ? 'text-rose-600' : d.status === 'fixed' ? 'text-amber-600' : 'text-sky-600'}">
                   ${d.status === 'open' ? '● פתוח' : d.status === 'fixed' ? '● תוקן (ממתין לאישור)' : '● אושר ונסגר'}
