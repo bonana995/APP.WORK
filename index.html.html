@@ -1,0 +1,450 @@
+<!-- ... existing code ... -->
+  <!-- Phosphor Icons -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <!-- SheetJS for Excel/CSV Import & Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- Supabase JS SDK v2 for Live Cloud Sync -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+<!-- ... existing code ... -->
+        <!-- Role Switcher & Quick Actions -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Live Supabase Sync Status Pill -->
+          <div id="sync-status-pill" onclick="manualSyncNow()" title="לחץ לסנכרון ידני מול הענן"
+            class="cursor-pointer px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center gap-1.5 text-[11px] font-bold transition">
+            <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="sync-status-text" class="text-slate-200">מתחבר לענן...</span>
+            <i class="ph-bold ph-arrows-clockwise text-slate-400 text-xs"></i>
+          </div>
+
+          <!-- Role Switcher -->
+          <div class="bg-slate-800 p-1 rounded-xl flex items-center border border-slate-700">
+<!-- ... existing code ... -->
+        <!-- Action Buttons -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button onclick="downloadExcelReport()"
+            class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow flex items-center gap-2 transition">
+            <i class="ph-bold ph-file-xls text-lg"></i>
+            <span>הורד קובץ אקסל (.xlsx)</span>
+          </button>
+          <button onclick="copyWhatsAppReport()"
+<!-- ... existing code ... -->
+  <script>
+    // =========================================================================
+    // 0. SUPABASE REAL-TIME CLOUD CONFIGURATION
+    // =========================================================================
+    const SUPABASE_URL = 'https://mdhuldiisamkvfxoqhhn.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_bOIAu-kx8ONjpb2hBfLPvg_OpjBByx9';
+    const SUPABASE_TABLE = 'project_state';
+    const SUPABASE_ROW_ID = 'buildings_121_124_main';
+
+    let supabaseClient = null;
+    let lastLocalSaveTime = 0;
+    let syncDebounceTimer = null;
+    let realtimeChannel = null;
+
+    function initSupabaseClient() {
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (err) {
+        console.error('Supabase init error:', err);
+        updateSyncStatusUI('offline', 'מצב מקומי (בדוק חיבור)');
+      }
+    }
+
+    function updateSyncStatusUI(state, customText = '') {
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      if (!dot || !text) return;
+
+      const timeStr = new Date().toLocaleTimeString('he-IL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+      if (state === 'synced') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+        text.textContent = customText || `מסונכרן בזמן אמת (${timeStr})`;
+        text.className = 'text-emerald-300';
+      } else if (state === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        text.textContent = customText || 'מסנכרן לענן...';
+        text.className = 'text-amber-300';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-orange-500';
+        text.textContent = customText || 'מצב מקומי (בדוק חיבור/טבלה)';
+        text.className = 'text-orange-300';
+      }
+    }
+
+    // =========================================================================
+    // 1. CONSTANTS, STAGES, CONTRACTORS & PRE-LOADED 56 APARTMENTS DATA
+    // =========================================================================
+    const STORAGE_KEY = 'gmarim_121_124_v3';
+
+    const FINISHING_STAGES = [
+      { id: 's1', label: '1. שינויי דיירים (אישור תוכנית)' },
+      { id: 's2', label: '2. תשתיות חשמל ואינסטלציה (אינטרפוצים)' },
+      { id: 's3', label: '3. בדיקת הצפה' },
+      { id: 's4', label: '4. טיח ויישור קירות' },
+      { id: 's5', label: '5. ריצוף ורובה (כללי, רטובים, מרפסות)' },
+      { id: 's6', label: '6. אלומיניום וזגגות' },
+      { id: 's7', label: '7. כלים סניטריים' },
+      { id: 's8', label: '8. נגרות ומטבחים' },
+      { id: 's9', label: '9. צבע ודלתות פנים' },
+      { id: 's10', label: '10. ניקיון ומסירה' }
+    ];
+
+    const TRADES = [
+      'ריצוף ואספקה',
+      'אינסטלציה',
+      'חשמל',
+      'טיח וגבס',
+      'רובה',
+      'אלומיניום',
+      'איטום / בדיקת הצפה',
+      'דלתות פנים / כניסה',
+      'מיזוג אוויר',
+      'מטבחים ונגרות',
+      'כלים סניטריים',
+      'צבע וגמרים'
+    ];
+<!-- ... existing code ... -->
+          completedStages,
+          stageLogs: {}
+        };
+      });
+
+      const defects = [
+        {
+          id: 'def-init-1',
+          bldg: '124',
+          apt: 6,
+          trade: 'ריצוף ואספקה',
+          room: 'כללי',
+          description: 'חסר ריצופים באספקה (הוזמן מחרש - טרם סופק)',
+          status: 'open', // 'open' | 'fixed' | 'approved'
+          createdAt: '21/12/2026 08:30',
+          createdBy: 'עוזר מנהל עבודה',
+          photoBefore: '',
+          photoAfter: '',
+          updatedAt: ''
+        }
+      ];
+
+      return {
+        role: 'assistant',
+        activeTab: 'map',
+        buildingFilter: 'all',
+        statusFilter: 'all',
+        apartments,
+        defects
+      };
+    }
+
+    function loadLocalCache() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && Array.isArray(parsed.apartments) && parsed.apartments.length === 56) {
+            appState = parsed;
+            return true;
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load state from localStorage:', err);
+      }
+      appState = buildDefaultState();
+      return false;
+    }
+
+    function saveState(skipCloud = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        showToast('שגיאה בשמירת נתונים מקומית (ייתכן שהתמונות גדולות מדי)', 'rose');
+      }
+
+      if (!skipCloud && supabaseClient) {
+        lastLocalSaveTime = Date.now();
+        updateSyncStatusUI('syncing', 'מסנכרן...');
+        clearTimeout(syncDebounceTimer);
+        syncDebounceTimer = setTimeout(() => {
+          pushStateToSupabase();
+        }, 450);
+      }
+    }
+
+    async function pushStateToSupabase() {
+      if (!supabaseClient) return;
+      try {
+        const payload = {
+          id: SUPABASE_ROW_ID,
+          data: {
+            apartments: appState.apartments,
+            defects: appState.defects,
+            updatedAt: Date.now()
+          },
+          updated_at: new Date().toISOString()
+        };
+
+        const { error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .upsert(payload, { onConflict: 'id' });
+
+        if (error) {
+          console.error('Supabase upsert error:', error);
+          updateSyncStatusUI('offline', 'שגיאת סנכרון (בדוק טבלה)');
+        } else {
+          updateSyncStatusUI('synced');
+        }
+      } catch (err) {
+        console.error('Supabase network error:', err);
+        updateSyncStatusUI('offline', 'מצב מקומי (אין אינטרנט)');
+      }
+    }
+
+    async function pullStateFromSupabase(isInitial = false) {
+      if (!supabaseClient) return;
+      // Guard against clobbering active local edits within 2.5 seconds
+      if (!isInitial && Date.now() - lastLocalSaveTime < 2500) return;
+
+      try {
+        const { data: row, error } = await supabaseClient
+          .from(SUPABASE_TABLE)
+          .select('data, updated_at')
+          .eq('id', SUPABASE_ROW_ID)
+          .maybeSingle();
+
+        if (error) {
+          console.error('Supabase fetch error:', error);
+          updateSyncStatusUI('offline', 'מצב מקומי (בדוק טבלה)');
+          return;
+        }
+
+        if (row && row.data && Array.isArray(row.data.apartments) && row.data.apartments.length === 56) {
+          appState.apartments = row.data.apartments;
+          appState.defects = Array.isArray(row.data.defects) ? row.data.defects : [];
+          saveState(true); // Cache locally without re-pushing
+          refreshActiveViews();
+          updateSyncStatusUI('synced');
+        } else if (isInitial) {
+          // Row doesn't exist yet in Supabase -> initialize it with current state
+          await pushStateToSupabase();
+        }
+      } catch (err) {
+        console.error('Supabase pull exception:', err);
+        updateSyncStatusUI('offline', 'מצב מקומי (בדוק חיבור)');
+      }
+    }
+
+    function subscribeToSupabaseRealtime() {
+      if (!supabaseClient) return;
+
+      if (realtimeChannel) {
+        supabaseClient.removeChannel(realtimeChannel);
+      }
+
+      realtimeChannel = supabaseClient
+        .channel('project_state_live_sync')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: SUPABASE_TABLE,
+            filter: `id=eq.${SUPABASE_ROW_ID}`
+          },
+          payload => {
+            // Ignore echo from our own recent save
+            if (Date.now() - lastLocalSaveTime < 2500) return;
+            const newRow = payload.new;
+            if (newRow && newRow.data && Array.isArray(newRow.data.apartments) && newRow.data.apartments.length === 56) {
+              appState.apartments = newRow.data.apartments;
+              appState.defects = Array.isArray(newRow.data.defects) ? newRow.data.defects : [];
+              saveState(true);
+              refreshActiveViews();
+              updateSyncStatusUI('synced');
+              showToast('הנתונים עודכנו בזמן אמת מהשטח', 'indigo');
+            }
+          }
+        )
+        .subscribe(status => {
+          if (status === 'SUBSCRIBED') {
+            updateSyncStatusUI('synced');
+          }
+        });
+
+      // Fallback polling every 8 seconds in case Realtime publication wasn't enabled
+      setInterval(() => {
+        pullStateFromSupabase(false);
+      }, 8000);
+    }
+
+    async function manualSyncNow() {
+      updateSyncStatusUI('syncing', 'מסנכרן כעת...');
+      await pullStateFromSupabase(false);
+      showToast('הסנכרון מול הענן הושלם');
+    }
+
+    function refreshActiveViews() {
+      renderAll();
+      if (currentModalApt) {
+        const refreshed = appState.apartments.find(a => a.bldg === currentModalApt.bldg && a.apt === currentModalApt.apt);
+        if (refreshed) {
+          currentModalApt = refreshed;
+          renderApartmentModalContent();
+        }
+      }
+    }
+
+    // =========================================================================
+    // 3. UI HELPERS & NAVIGATION
+<!-- ... existing code ... -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${FINISHING_STAGES.map(st => {
+              const done = apt.completedStages.includes(st.id);
+              const logInfo = apt.stageLogs && apt.stageLogs[st.id] ? apt.stageLogs[st.id] : '';
+              return `
+                <button type="button" onclick="toggleStage('${apt.bldg}', ${apt.apt}, '${st.id}')"
+                  class="p-2.5 rounded-xl border text-right flex items-start gap-2.5 transition ${done ? 'bg-indigo-600 border-indigo-600 text-white shadow-xs' : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'}">
+                  <i class="ph-bold ${done ? 'ph-check-square text-white' : 'ph-square text-slate-400'} text-lg shrink-0 mt-0.5"></i>
+                  <div class="min-w-0 flex-1">
+                    <div class="text-xs font-bold leading-snug">${escapeHtml(st.label)}</div>
+                    ${done && logInfo ? `<div class="text-[10px] text-indigo-200 mt-0.5">${escapeHtml(logInfo)}</div>` : ''}
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+<!-- ... existing code ... -->
+    function toggleStage(bldg, aptNum, stageId) {
+      const apt = appState.apartments.find(a => a.bldg === bldg && a.apt === aptNum);
+      if (!apt) return;
+      if (!apt.stageLogs) apt.stageLogs = {};
+      const idx = apt.completedStages.indexOf(stageId);
+      if (idx > -1) {
+        apt.completedStages.splice(idx, 1);
+        delete apt.stageLogs[stageId];
+      } else {
+        apt.completedStages.push(stageId);
+        const who = appState.role === 'foreman' ? 'מנהל עבודה' : 'עוזר';
+        const when = new Date().toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+        apt.stageLogs[stageId] = `${who} • ${when}`;
+      }
+      saveState();
+      renderApartmentModalContent();
+      updateKPIs();
+    }
+
+    // =========================================================================
+    // 6. DEFECTS LIFECYCLE (3 STAGES) & IMAGE HANDLING
+    // =========================================================================
+    function readImageAsBase64(fileInput) {
+      return new Promise(resolve => {
+        if (!fileInput || !fileInput.files || !fileInput.files[0]) {
+          resolve('');
+          return;
+        }
+        const file = fileInput.files[0];
+        const reader = new FileReader();
+        reader.onload = e => {
+          // Compress image via HTML5 canvas (max width 800px, JPEG 0.65) for lightweight Supabase JSONB sync
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const maxDim = 800;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          };
+          img.onerror = () => resolve(e.target.result);
+          img.src = e.target.result;
+        };
+        reader.onerror = () => resolve('');
+        reader.readAsDataURL(file);
+      });
+    }
+<!-- ... existing code ... -->
+    function downloadExcelReport() {
+      const type = document.getElementById('export-type').value;
+      const rows = getReportRows();
+      let sheetData = [];
+
+      if (type === 'defects_open' || type === 'defects_all') {
+        sheetData.push(['בניין', 'דירה', 'תחום/קבלן', 'מיקום', 'תיאור הליקוי', 'סטטוס', 'תאריך פתיחה', 'נפתח ע"י']);
+        rows.forEach(d => {
+          const stLabel = d.status === 'open' ? 'פתוח' : d.status === 'fixed' ? 'תוקן ע"י קבלן' : 'אושר ונסגר';
+          sheetData.push([d.bldg, d.apt, d.trade, d.room, d.description, stLabel, d.createdAt, d.createdBy]);
+        });
+      } else {
+        sheetData.push(['בניין', 'קומה', 'דירה', 'סוג דירה', 'טיפוס', 'מרוצף', 'סטטוס הזמנה', 'ספק', 'הערת משלוח', 'שם דייר', 'טלפון', 'שינויי דיירים', 'אחוז התקדמות']);
+        rows.forEach(a => {
+          const pct = Math.round((a.completedStages.length / 10) * 100) + '%';
+          sheetData.push([
+            a.bldg, a.floor, a.apt, a.type, a.model,
+            a.tiled ? 'כן' : 'לא', a.order_status, a.supplier, a.delivery_note,
+            a.tenant_name, a.tenant_phone, a.tenant_changes_notes, pct
+          ]);
+        });
+      }
+
+      if (window.XLSX) {
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(sheetData);
+        ws['!dir'] = 'rtl';
+        XLSX.utils.book_append_sheet(wb, ws, 'בקרת גמרים 121-124');
+        XLSX.writeFile(wb, `דוח_בקרת_גמרים_121_124_${new Date().toISOString().slice(0, 10)}.xlsx`);
+        showToast('קובץ האקסל (.xlsx) הורד בהצלחה');
+      } else {
+        const csvContent = '\uFEFF' + sheetData.map(r => r.map(cell => `"${String(cell || '').replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `דוח_בקרת_גמרים_121_124_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('קובץ הדו"ח הורד בהצלחה');
+      }
+    }
+<!-- ... existing code ... -->
+    window.onload = async function () {
+      loadLocalCache();
+      populateSelectOptions();
+      // Sync role button visual state
+      const assistantBtn = document.getElementById('role-assistant-btn');
+      const foremanBtn = document.getElementById('role-foreman-btn');
+      if (appState.role === 'foreman') {
+        foremanBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-indigo-600 text-white shadow';
+        assistantBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-300 hover:text-white';
+      }
+      renderAll();
+
+      // Initialize Supabase & perform initial cloud sync + Realtime subscription
+      initSupabaseClient();
+      if (supabaseClient) {
+        await pullStateFromSupabase(true);
+        subscribeToSupabaseRealtime();
+      }
+    };
+  </script>
+</body>
+</html>
